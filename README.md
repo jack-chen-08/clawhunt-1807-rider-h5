@@ -41,7 +41,7 @@ make dev PY=/path/to/python      # mock :8001 + H5 :5173，Ctrl-C 一起停
 docker compose up -d --build      # H5 :4173，mock :8001
 ```
 
-验证过：两个镜像都能建，mock 过 healthcheck 后 h5 才启动，`curl :4173/api/v1/consent/version` 经容器网络代理到 mock 返回契约版本；`E2E_BASE_URL=http://127.0.0.1:4173 npx playwright test` 23 条全过——容器里跑的生产构建，不是 dev server。
+验证过：两个镜像都能建，mock 过 healthcheck 后 h5 才启动，`curl :4173/api/v1/consent/version` 经容器网络代理到 mock 返回契约版本；`E2E_BASE_URL=http://127.0.0.1:4173 npx playwright test` 35 条全过——容器里跑的生产构建，不是 dev server。
 
 国内网络下 Docker Hub 直连会超时，先配镜像源（`/etc/docker/daemon.json`）：
 
@@ -71,8 +71,8 @@ make mini-test                    # vitest 18 条
 
 ```bash
 make unit        # Vitest，31 条，覆盖 cache / queue / slots（走 shared 实现）
-make e2e         # Playwright，23 条，自己拉起 mock 与 H5
-make e2e-docker  # 同样的 23 条，打在容器里的生产构建上
+make e2e         # Playwright，35 条，自己拉起 mock 与 H5
+make e2e-docker  # 同样的 35 条，打在容器里的生产构建上
 make contract    # pytest，8 条，校验契约 v1 的字段名与枚举值
 make mini-test   # 小程序侧 vitest，18 条
 make evidence    # 上面几个的原始输出 + 三宽度截图，落到 evidence/
@@ -82,7 +82,7 @@ make evidence    # 上面几个的原始输出 + 三宽度截图，落到 eviden
 
 ## 接口
 
-`evidence/openapi.json` 是 mock 导出的 OpenAPI 3.1，11 个路径。契约 v1 的实体字段以它为准：
+`evidence/openapi.json` 是 mock 导出的 OpenAPI 3.1，16 个路径。契约 v1 的实体字段以它为准：
 
 - `station`：`id` `name` `lat` `lng` `open_quota`（`distance_km` 与 `slots` 是推荐接口的附加字段，不属于实体）
 - `booking`：`id` `candidate_id` `station_id` `slot_start` `status`

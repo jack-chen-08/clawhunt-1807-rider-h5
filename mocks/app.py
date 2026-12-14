@@ -395,16 +395,18 @@ def consent_version():
 @app.post("/api/v1/agent/sessions", response_model=SessionOut)
 def create_session(req: ConsentReq):
     sid = "s_" + uuid.uuid4().hex[:12]
-    # 留痕时间以服务端时钟为准：客户端传的只做 ±60s 一致性校验，改手机时钟无效
+    # 留痕时间一律以服务端时钟落库；客户端传的只记偏差，不因手机时钟不准就阻断报名。
     srv_now = datetime.now(timezone.utc)
+    skew_note = None
     try:
         sent = datetime.fromisoformat(req.consent_at.replace("Z", "+00:00"))
+        if sent.tzinfo is None:
+            sent = sent.replace(tzinfo=timezone.utc)
+        skew = abs((srv_now - sent).total_seconds())
+        if skew > 60:
+            skew_note = f"client_clock_skew_{int(skew)}s_ignored"
     except ValueError:
-        raise HTTPException(400, "consent_at_invalid")
-    if sent.tzinfo is None:
-        sent = sent.replace(tzinfo=timezone.utc)
-    if abs((srv_now - sent).total_seconds()) > 60:
-        raise HTTPException(400, "consent_at_skew")
+        skew_note = "client_consent_at_unparseable_ignored"
     consent_at = srv_now.isoformat(timespec="seconds")
     SESSIONS[sid] = {
         "session_id": sid,
@@ -413,6 +415,7 @@ def create_session(req: ConsentReq):
         "source_channel": req.source_channel,
         "consent_version": req.consent_version,
         "consent_at": consent_at,
+        "consent_skew_note": skew_note,
         "turns": [],
         "booking_id": None,
     }
@@ -698,6 +701,41 @@ def me_profile(session_id: str):
     }
 
 
+EDITABLE_FIELDS = {"area_text", "job_type", "has_ebike", "start_text", "experience_text"}
+_CN_TO_CODE = {
+    "job_type": {"全职": "fulltime", "兼职": "parttime"},
+    "start_text": {"随时": "asap", "一周内": "week", "一个月内": "month"},
+}
+
+
+class ProfilePatchIn(BaseModel):
+    session_id: str
+    patch: dict[str, str]
+
+
+@app.patch("/api/v1/me/profile", response_model=ProfileOut)
+def me_profile_patch(body: ProfilePatchIn):
+    """AC4「更正」：报名后本人可改的 5 项。
+
+    姓名、出生年月、手机号涉身份与年龄合规，不走自助改，页面引导核身。
+    """
+    s = SESSIONS.get(body.session_id)
+    if not s or s.get("status") == "revoked":
+        raise HTTPException(404, "session_not_found")
+    if not body.patch:
+        raise HTTPException(400, "empty_patch")
+    bad = sorted(k for k in body.patch if k not in EDITABLE_FIELDS)
+    if bad:
+        raise HTTPException(400, "field_not_editable:" + ",".join(bad))
+    for k, v in body.patch.items():
+        val = str(v).strip()
+        if not val:
+            raise HTTPException(400, "empty_value:" + k)
+        s["slots"][k] = _CN_TO_CODE.get(k, {}).get(val, val)
+    s["turns"].append({"role": "system", "text": "corrected:" + ",".join(sorted(body.patch))})
+    return me_profile(body.session_id)
+
+
 @app.get("/api/v1/me/export", response_model=ExportOut)
 def me_export(session_id: str):
     s = SESSIONS.get(session_id)
@@ -728,6 +766,14 @@ def me_revoke(body: dict):
         raise HTTPException(404, "session_not_found")
     s = SESSIONS[sid]
     toks = [v for v in s.get("tokens", {}).values() if v]
+    # 撤回「并删除」：名下未取消的预约一并取消，占用的名额回补给站点。
+    # 否则撤完 BOOKINGS 里还挂着 candidate_id，名额漏掉不回来。
+    for b in BOOKINGS.values():
+        if b.get("candidate_id") == sid and b.get("status") != "cancelled":
+            b["status"] = "cancelled"
+            for st in STATIONS:
+                if st["id"] == b.get("station_id"):
+                    st["open_quota"] += 1
     s["status"] = "revoked"
     s["slots"] = {}
     s["turns"] = []

@@ -142,10 +142,15 @@ def test_validation_error_envelope():
 
 
 def test_consent_at_from_server_clock():
-    """留痕时间以服务端时钟为准：前端伪造时间戳会被 400 拒掉。"""
-    old = client.post(
+    """留痕时间以服务端时钟为准：前端伪造时间戳不阻断报名，但落库的是服务端时间。"""
+    r = client.post(
         "/api/v1/agent/sessions",
         json={"consent_version": "v1", "consent_at": "1970-01-01T00:00:00Z"},
     )
-    assert old.status_code == 400, old.text
-    assert old.json()["code"] == "consent_at_skew", old.text
+    assert r.status_code == 200, r.text
+    sid = r.json()["session_id"]
+    st = client.get(f"/api/v1/agent/sessions/{sid}")
+    assert st.status_code == 200, st.text
+    # 伪造的 1970 没进库，stored 是服务端当前时间
+    assert not st.json()["consent_at"].startswith("1970"), st.json()["consent_at"]
+    assert st.json()["consent_at"][:4] >= "2026", st.json()["consent_at"]

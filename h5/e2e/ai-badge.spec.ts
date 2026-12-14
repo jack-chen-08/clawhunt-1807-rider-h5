@@ -40,8 +40,8 @@ test('任何页点转人工都能进人工通道', async ({ page }) => {
   await expect(page.getByTestId('handoff-panel')).toContainText('工单号')
 })
 
-/** 标书承诺的是「遍历六个路由」，静态页三个之外，剩下三个要走到才看得到，所以整条链路逐页断言。 */
-test('走完整个流程，六个页面每一屏都有 AI 标识', async ({ page }) => {
+/** 标书承诺的是「遍历七个路由」；静态页之外要真走到才看得到，所以整条链路逐页断言。 */
+test('走完整个流程，七个页面每一屏都有 AI 标识', async ({ page }) => {
   const seen: string[] = []
   const check = async (label: string) => {
     await expect(page.getByTestId('ai-badge')).toBeVisible()
@@ -78,5 +78,8 @@ test('走完整个流程，六个页面每一屏都有 AI 标识', async ({ page
   await expect(page).toHaveURL(/\/result/)
   await check('result')
 
-  expect(seen, '六页没走全').toEqual(['entry', 'consent', 'chat', 'stations', 'booking', 'result'])
+  await page.goto('/me')
+  await check('me')
+
+  expect(seen, '七页没走全').toEqual(['entry', 'consent', 'chat', 'stations', 'booking', 'result', 'me'])
 })

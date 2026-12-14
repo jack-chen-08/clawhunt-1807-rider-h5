@@ -1,16 +1,8 @@
 2026-12-14 全量 E2E 可重复性记录（同容器，未重启服务，未手工清状态）
 
-run 1  32 passed (1.1m)      Chromium 25 + WebKit 7
-run 2  32 passed (1.1m)      Chromium 25 + WebKit 7   ← 原始输出见 evidence/e2e_output.txt
+run 1  35 passed (1.1m)      Chromium 27 + WebKit 8
+run 2  35 passed (1.1m)      Chromium 27 + WebKit 8   ← 原始输出见 evidence/e2e_output.txt
 
 命令：cd h5 && E2E_BASE_URL=http://127.0.0.1:4173 npx playwright test --reporter=line
-
-为什么第二遍不会红：
-1. e2e/global-setup.ts 在整轮开始前 POST /api/v1/test/reset，把站点配额、会话、预约清回初始态；
-2. responsive.spec.ts 每个用例 beforeEach 再 reset 一次——站点配额是有状态计数器
-   （st_001 8 / st_002 3），跨宽度、跨 project 跑下来会耗尽，414px 那档就会假失败；
-3. mocks/app.py 的 /api/v1/test/reset 同时清 _LOCAL_VAULT 与 _REVOKED，
-   否则上一轮撤回过的 token 会让下一轮 detokenize 断言拿到 403。
-
-截图产物：evidence/width-*.png + font150-*.png 42 张（Chromium）
-          evidence/webkit-*.png 42 张（WebKit）
+说明：mock 站点配额是有状态计数器；globalSetup 与 responsive 用例前各调一次 POST /api/v1/test/reset，
+      所以第二遍不会因为第一遍耗尽名额而失败。

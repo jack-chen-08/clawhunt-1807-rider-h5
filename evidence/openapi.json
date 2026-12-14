@@ -412,6 +412,43 @@
             }
           }
         }
+      },
+      "patch": {
+        "summary": "Me Profile Patch",
+        "description": "AC4「更正」：报名后本人可改的 5 项。\n\n姓名、出生年月、手机号涉身份与年龄合规，不走自助改，页面引导核身。",
+        "operationId": "me_profile_patch_api_v1_me_profile_patch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePatchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/me/export": {
@@ -567,7 +604,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenOut"
+                  "$ref": "#/components/schemas/DetokenizeOut"
                 }
               }
             }
@@ -834,6 +871,24 @@
         ],
         "title": "DetokenizeIn"
       },
+      "DetokenizeOut": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "audited": {
+            "type": "boolean",
+            "title": "Audited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "audited"
+        ],
+        "title": "DetokenizeOut"
+      },
       "ExportCandidateOut": {
         "properties": {
           "name_masked": {
@@ -1017,6 +1072,29 @@
             ],
             "title": "Policy"
           },
+          "source": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "handoff_ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handoff Ticket"
+          },
           "stations": {
             "anyOf": [
               {
@@ -1032,6 +1110,7 @@
             "title": "Stations"
           }
         },
+        "additionalProperties": true,
         "type": "object",
         "required": [
           "reply",
@@ -1152,6 +1231,27 @@
         ],
         "title": "ProfileOut"
       },
+      "ProfilePatchIn": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "patch": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Patch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "patch"
+        ],
+        "title": "ProfilePatchIn"
+      },
       "RevokeOut": {
         "properties": {
           "revoked": {
@@ -1207,6 +1307,7 @@
             "default": []
           }
         },
+        "additionalProperties": true,
         "type": "object",
         "required": [
           "session_id",

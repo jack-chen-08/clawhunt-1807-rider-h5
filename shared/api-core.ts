@@ -81,6 +81,8 @@ export function makeApi(transport: Transport, channel: () => string | null) {
     cancelBooking: (bid: string) => transport(`/bookings/${bid}`, { method: 'DELETE' }) as Promise<Booking>,
 
     profile: (sid: string) => transport(`/me/profile?session_id=${sid}`) as Promise<Record<string, unknown>>,
+    patchProfile: (sid: string, patch: Record<string, string>) =>
+      transport('/me/profile', { method: 'PATCH', body: { session_id: sid, patch } }) as Promise<Record<string, unknown>>,
 
     exportData: (sid: string) => transport(`/me/export?session_id=${sid}`) as Promise<Record<string, unknown>>,
 

@@ -109,3 +109,37 @@ test('422 也返回 {code, message} 信封', async ({ request }) => {
   expect(body.code).toBe('validation_error')
   expect(typeof body.message).toBe('string')
 })
+
+/** AC4「更正」以前只有一段说明文字，点进去没有任何可编辑控件——补成真能改。 */
+test('AC4 更正：改意向区域保存后，查看页回读新值', async ({ page }) => {
+  await reachMe(page)
+  await page.getByTestId('me-edit').click()
+  await page.getByTestId('edit-area_text').fill('海淀区')
+  await page.getByTestId('edit-save').click()
+  await expect(page.getByTestId('edit-saved')).toBeVisible()
+  // 刷新页面再用服务端数据拿一次，证明改的是服务端不是组件状态
+  await page.goto('/me')
+  await page.getByTestId('me-view').click()
+  await expect(page.getByTestId('profile-kv')).toContainText('海淀区')
+})
+
+test('AC4 更正：姓名与手机号不可自助改，改走核身', async ({ page, request }) => {
+  await reachMe(page)
+  const sid = await page.evaluate(() => sessionStorage.getItem('rc_session_id'))
+  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:5173'
+  const r = await request.patch(`${BASE}/api/v1/me/profile`, {
+    data: { session_id: sid, patch: { name: '李四' } },
+  })
+  expect(r.status()).toBe(400)
+  expect((await r.json()).message || '').toContain('field_not_editable')
+})
+
+test('AC4 查看页不把内部字段甩给用户（name_token / 英文枚举不上屏）', async ({ page }) => {
+  await reachMe(page)
+  await page.getByTestId('me-view').click()
+  const kv = page.getByTestId('profile-kv')
+  await expect(kv).toBeVisible()
+  await expect(kv).not.toContainText('tok_')
+  await expect(kv).not.toContainText('unknown')
+  await expect(kv).not.toContainText('token')
+})
