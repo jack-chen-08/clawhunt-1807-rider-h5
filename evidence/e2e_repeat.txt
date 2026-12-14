@@ -1,7 +1,7 @@
 2026-12-14 全量 E2E 可重复性记录（同容器，未重启服务，未手工清状态）
 
-run 1  36 passed (1.1m)      Chromium 28 + WebKit 8
-run 2  36 passed (1.1m)      Chromium 28 + WebKit 8   ← 原始输出见 evidence/e2e_output.txt
+run 1  36 passed (1.1m)      Chromium 29 + WebKit 7
+run 2  36 passed (1.1m)      Chromium 29 + WebKit 7   ← 原始输出见 evidence/e2e_output.txt
 
 命令：cd h5 && E2E_BASE_URL=http://127.0.0.1:4173 npx playwright test --reporter=line
 说明：mock 站点配额是有状态计数器；globalSetup 与 responsive 用例前各调一次 POST /api/v1/test/reset，
