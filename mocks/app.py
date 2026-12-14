@@ -762,9 +762,9 @@ def me_export(session_id: str):
 @app.post("/api/v1/me/revoke", response_model=RevokeOut)
 def me_revoke(body: dict):
     sid = body.get("session_id")
-    if sid not in SESSIONS:
+    s = SESSIONS.get(sid)
+    if not s or s.get("status") == "revoked":
         raise HTTPException(404, "session_not_found")
-    s = SESSIONS[sid]
     toks = [v for v in s.get("tokens", {}).values() if v]
     # 撤回「并删除」：名下未取消的预约一并取消，占用的名额回补给站点。
     # 否则撤完 BOOKINGS 里还挂着 candidate_id，名额漏掉不回来。
