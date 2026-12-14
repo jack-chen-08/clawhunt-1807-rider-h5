@@ -3,4 +3,4 @@ Lighthouse 13.8.0 重跑记录
 对象: http://127.0.0.1:4173/ (h5 容器生产构建 → /entry)
 命令: chrome --headless=new --remote-debugging-port=9222 + npx lighthouse --port=9222 --only-categories=performance,accessibility
 结果: performance 100 / accessibility 100
-commit: 3414b0c
+commit: 第三轮返工提交（取 git log --oneline 顶端，2026-12-14）
