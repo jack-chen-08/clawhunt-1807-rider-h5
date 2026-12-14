@@ -3,8 +3,7 @@
     "argv": [
       "/home/ubuntuuser/.hermes/node/bin/node",
       "/home/ubuntuuser/work/impl_1807/h5/node_modules/.bin/playwright",
-      "test",
-      "--list"
+      "test"
     ],
     "configFile": "/home/ubuntuuser/work/impl_1807/h5/playwright.config.ts",
     "rootDir": "/home/ubuntuuser/work/impl_1807/h5/e2e",
@@ -17,14 +16,18 @@
     "grep": {},
     "grepInvert": null,
     "maxFailures": 0,
-    "metadata": {},
+    "metadata": {
+      "actualWorkers": 1
+    },
     "preserveOutput": "always",
     "projects": [
       {
         "outputDir": "/home/ubuntuuser/work/impl_1807/evidence/traces",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 1
+        },
         "id": "mobile-chromium",
         "name": "mobile-chromium",
         "testDir": "/home/ubuntuuser/work/impl_1807/h5/e2e",
@@ -38,7 +41,9 @@
         "outputDir": "/home/ubuntuuser/work/impl_1807/evidence/traces",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 1
+        },
         "id": "mobile-webkit",
         "name": "mobile-webkit",
         "testDir": "/home/ubuntuuser/work/impl_1807/h5/e2e",
@@ -56,7 +61,9 @@
         "outputDir": "/home/ubuntuuser/work/impl_1807/evidence/traces",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 1
+        },
         "name": "mobile-chromium",
         "testDir": "/home/ubuntuuser/work/impl_1807/h5/e2e",
         "snapshotDir": "/home/ubuntuuser/work/impl_1807/h5/e2e",
@@ -64,7 +71,7 @@
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 45000,
         "use": {
-          "baseURL": "http://127.0.0.1:5173",
+          "baseURL": "http://127.0.0.1:4173",
           "trace": "retain-on-failure",
           "screenshot": "only-on-failure",
           "permissions": [],
@@ -93,7 +100,9 @@
         "outputDir": "/home/ubuntuuser/work/impl_1807/evidence/traces",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 1
+        },
         "name": "mobile-webkit",
         "testDir": "/home/ubuntuuser/work/impl_1807/h5/e2e",
         "snapshotDir": "/home/ubuntuuser/work/impl_1807/h5/e2e",
@@ -101,7 +110,7 @@
         "testMatch": {},
         "timeout": 45000,
         "use": {
-          "baseURL": "http://127.0.0.1:5173",
+          "baseURL": "http://127.0.0.1:4173",
           "trace": "retain-on-failure",
           "screenshot": "only-on-failure",
           "permissions": [],
@@ -168,8 +177,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 274,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:16.120Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "983943e1b43ea6f9c116-797cd0d3bce79066d16b",
@@ -188,8 +211,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 284,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:16.462Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "983943e1b43ea6f9c116-970d44c91c6bce936c82",
@@ -208,8 +245,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 190,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:16.749Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "983943e1b43ea6f9c116-0712080a89c8d63c48f4",
@@ -228,8 +279,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 369,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:16.943Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "983943e1b43ea6f9c116-d1bd927497ddff34a6f2",
@@ -248,8 +313,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 553,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:17.315Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "983943e1b43ea6f9c116-2ec2e05dbda13e8c1a6c",
@@ -268,8 +347,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1028,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:17.871Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "983943e1b43ea6f9c116-61680d8a7e91e9395b3f",
@@ -296,8 +389,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 281,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:18.910Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "c3655b771a06a90fa845-8146c464d568f6655c03",
@@ -316,8 +423,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 777,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:19.194Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "c3655b771a06a90fa845-2d0a6a0073012689c4bc",
@@ -336,8 +457,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 340,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:19.975Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "c3655b771a06a90fa845-394afa8baca728ea08d5",
@@ -356,8 +491,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 271,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:20.319Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "c3655b771a06a90fa845-383619073bb56bb2a231",
@@ -384,8 +533,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1227,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:20.599Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             },
             {
               "timeout": 45000,
@@ -393,8 +556,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-webkit",
               "projectName": "mobile-webkit",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2268,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:53.418Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "0366a69751fb3136692b-07d64402ea991277a461",
@@ -413,8 +590,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 494,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:21.830Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             },
             {
               "timeout": 45000,
@@ -422,8 +613,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-webkit",
               "projectName": "mobile-webkit",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 956,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:55.778Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "0366a69751fb3136692b-1f21472d852a0a3513c6",
@@ -450,8 +655,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10958,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:22.331Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "586fc5283fd8ec7c7982-742bbd1ecfc15c05bc13",
@@ -470,8 +689,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 617,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:33.292Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "586fc5283fd8ec7c7982-3a8025dcdac8f59a90ba",
@@ -498,8 +731,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1737,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:33.919Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             },
             {
               "timeout": 45000,
@@ -507,8 +754,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-webkit",
               "projectName": "mobile-webkit",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3412,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:56.747Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "e0223b006feb3d306446-159a7bf28cd78202373b",
@@ -527,8 +788,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1655,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:35.659Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             },
             {
               "timeout": 45000,
@@ -536,8 +811,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-webkit",
               "projectName": "mobile-webkit",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3499,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:19:00.164Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "e0223b006feb3d306446-6834aacfa4169aa2eb6c",
@@ -556,8 +845,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1699,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:37.318Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             },
             {
               "timeout": 45000,
@@ -565,8 +868,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-webkit",
               "projectName": "mobile-webkit",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3715,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:19:03.666Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "e0223b006feb3d306446-98146ad21f6b927f7b29",
@@ -585,8 +902,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8396,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:39.021Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             },
             {
               "timeout": 45000,
@@ -594,8 +925,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-webkit",
               "projectName": "mobile-webkit",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13444,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:19:07.386Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "e0223b006feb3d306446-bd68df680b6fa8c04436",
@@ -614,8 +959,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 362,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:47.421Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             },
             {
               "timeout": 45000,
@@ -623,8 +982,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-webkit",
               "projectName": "mobile-webkit",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 721,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:19:20.833Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "e0223b006feb3d306446-14359534dfb2f0a020ac",
@@ -651,8 +1024,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 456,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:47.793Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-43a70d8393085dcea03f",
@@ -671,8 +1058,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 607,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:48.252Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-aaca147262341db780cd",
@@ -691,8 +1092,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 522,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:48.862Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-74c2f66367d9b7270161",
@@ -711,8 +1126,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 614,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:49.386Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-c04a49cd073d798e3be1",
@@ -731,8 +1160,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 595,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:50.003Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-76cd495d30795483d67d",
@@ -751,8 +1194,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:50.602Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-6f63d770220081cb336e",
@@ -771,8 +1228,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 695,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:50.617Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-4a229dd93e9e4ab0a0f8",
@@ -791,8 +1262,22 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:51.315Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-3819702cb0ca80091148",
@@ -811,13 +1296,61 @@
               "expectedStatus": "passed",
               "projectId": "mobile-chromium",
               "projectName": "mobile-chromium",
-              "results": [],
-              "status": "skipped"
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 512,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:51.782Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
             }
           ],
           "id": "07a09f0aee03412e0fe5-c5d7837ca3cae96fc807",
           "file": "self-service.spec.ts",
           "line": 137,
+          "column": 1
+        },
+        {
+          "title": "AC4 更正：改车辆为「没有」保存后回读，七行仍在",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-chromium",
+              "projectName": "mobile-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 682,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T10:18:52.297Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "07a09f0aee03412e0fe5-26be4cf0ed1a6b0af78b",
+          "file": "self-service.spec.ts",
+          "line": 148,
           "column": 1
         }
       ]
@@ -825,10 +1358,10 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-14T09:53:41.400Z",
-    "duration": 51.75399999999996,
-    "expected": 0,
-    "skipped": 35,
+    "startTime": "2026-12-14T10:18:15.649Z",
+    "duration": 65957.576,
+    "expected": 36,
+    "skipped": 0,
     "unexpected": 0,
     "flaky": 0
   }
