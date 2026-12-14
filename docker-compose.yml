@@ -1,0 +1,29 @@
+# 干净机器上 docker compose up 即可：h5 在 4173，mock 在 8001
+services:
+  mock:
+    build: ./mocks
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8001/api/v1/health').read()"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  h5:
+    build:
+      # 上下文必须是项目根：h5 要引用 ../shared 里的跨端共用逻辑
+      context: .
+      dockerfile: h5/Dockerfile
+    ports:
+      - "4173:4173"
+    environment:
+      # 容器里 mock 的服务名就是主机名
+      VITE_API_TARGET: http://mock:8001
+    depends_on:
+      mock:
+        condition: service_healthy

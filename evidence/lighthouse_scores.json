@@ -1,0 +1,12 @@
+{
+  "_note": "从 lighthouse.html 提取，4G 限速模拟，生产构建",
+  "performance": 1,
+  "accessibility": 1,
+  "fcp": "0.8 s",
+  "lcp": "1.7 s",
+  "tbt": "0 ms",
+  "cls": "0",
+  "speed_index": "0.8 s",
+  "lighthouse_version": "13.8.0",
+  "fetched_at": "2026-12-14T03:46:22.543Z"
+}

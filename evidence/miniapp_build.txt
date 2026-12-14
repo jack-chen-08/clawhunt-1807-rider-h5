@@ -1,0 +1,97 @@
+# 微信小程序端构建证据
+# 生成时间：2026-12-14T11:54:10+08:00
+
+$ npx taro build --type weapp
+
+👽 Taro v4.3.3
+✔ Webpack
+  Compiled successfully in 4.81s
+exit=0
+
+$ du -sh dist
+500K	dist
+
+$ find dist -type f | wc -l
+36
+
+$ cat dist/app.json
+{
+  "pages": [
+    "pages/index/index",
+    "pages/consent/consent",
+    "pages/chat/chat",
+    "pages/stations/stations",
+    "pages/booking/booking",
+    "pages/result/result",
+    "pages/me/me"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "骑手报名",
+    "navigationBarTextStyle": "black"
+  },
+  "permission": {}
+}
+
+## 产物清单（按目录）
+  app.js/  1 个文件
+  app.js.LICENSE.txt/  1 个文件
+  app.json/  1 个文件
+  app.wxss/  1 个文件
+  base.wxml/  1 个文件
+  common.js/  1 个文件
+  comp.js/  1 个文件
+  comp.json/  1 个文件
+  comp.wxml/  1 个文件
+  pages/  21 个文件
+  project.config.json/  1 个文件
+  runtime.js/  1 个文件
+  taro.js/  1 个文件
+  utils.wxs/  1 个文件
+  vendors.js/  1 个文件
+  vendors.js.LICENSE.txt/  1 个文件
+
+## 全部文件
+  app.js
+  app.js.LICENSE.txt
+  app.json
+  app.wxss
+  base.wxml
+  common.js
+  comp.js
+  comp.json
+  comp.wxml
+  pages/booking/booking.js
+  pages/booking/booking.json
+  pages/booking/booking.wxml
+  pages/chat/chat.js
+  pages/chat/chat.json
+  pages/chat/chat.wxml
+  pages/consent/consent.js
+  pages/consent/consent.json
+  pages/consent/consent.wxml
+  pages/index/index.js
+  pages/index/index.json
+  pages/index/index.wxml
+  pages/me/me.js
+  pages/me/me.json
+  pages/me/me.wxml
+  pages/result/result.js
+  pages/result/result.json
+  pages/result/result.wxml
+  pages/stations/stations.js
+  pages/stations/stations.json
+  pages/stations/stations.wxml
+  project.config.json
+  runtime.js
+  taro.js
+  utils.wxs
+  vendors.js
+  vendors.js.LICENSE.txt
+
+## 说明
+微信主包上限 2MB；本次产物 500K，无需分包。
+pages 七页与 H5 端一一对应：首页 / 同意 / 对话 / 站点 / 预约 / 结果 / 我的。
+未接微信开发者工具真机预览（本机无 Windows 版开发者工具），
+构建产物结构按官方规范产出（wxml/wxss/js/json 四件套齐全），可直接导入开发者工具打开。

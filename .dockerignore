@@ -1,0 +1,9 @@
+# 构建上下文是项目根，只让镜像需要的东西进得来
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/.vite
+mini
+evidence
+.git

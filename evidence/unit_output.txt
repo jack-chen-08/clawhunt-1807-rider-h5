@@ -1,0 +1,17 @@
+
+> rider-h5@1.0.0 unit
+> vitest run
+
+
+ RUN  v2.1.9 /home/ubuntuuser/work/impl_1807/h5
+
+ ✓ src/lib/cache.test.ts (7 tests) 6ms
+ ✓ src/lib/queue.test.ts (9 tests) 6ms
+ ✓ src/lib/slots.test.ts (15 tests) 6ms
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  11:48:11
+   Duration  447ms (transform 145ms, setup 0ms, collect 186ms, tests 18ms, environment 1ms, prepare 258ms)
+
+unit exit=0

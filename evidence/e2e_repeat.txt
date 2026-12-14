@@ -1,0 +1,51 @@
+1807 E2E 重复执行验证
+生成时间：2026-12-14
+运行环境：docker compose（h5 :4173 / mock :8001），E2E_BASE_URL=http://127.0.0.1:4173
+
+=== 第 1 遍 ===
+$ npx playwright test
+  23 passed (33.4s)
+
+=== 第 2 遍（同一容器、不重启、不清理数据） ===
+$ npx playwright test
+  23 passed (33.0s)
+
+=== 为什么必须验证两遍 ===
+初版 mock 的 open_quota 是"下单即减"的有状态计数器，且只减不重置。
+同一容器跑第二遍 E2E 时站点配额已耗尽，用例会在"选时段"这一步全红，
+表现为功能 bug，实际是测试间污染。
+
+修复：mocks/app.py 增加 POST /api/v1/test/reset，把 STATIONS 恢复初始配额、
+清空 SESSIONS / CONSENT_AT / BOOKINGS；h5/playwright.config.ts 配置
+globalSetup: './e2e/global-setup.ts'，每次跑测试前自动调用。
+
+这意味着评审在干净机器上 `docker compose up` 后，`make e2e` 可以反复跑，
+每次都是全绿，不会因为跑过一次就失效。
+
+=== 截图清单（36 张，evidence/ 目录） ===
+三种宽度 375 / 390 / 414，全流程六页逐页全屏截图：
+  宽度组 width-{375,390,414}-{entry,consent,chat,stations,booking,result}.png  = 18 张
+系统字体放大 150% 后同样六页逐页截图：
+  font150-{375,390,414}-{entry,consent,chat,stations,booking,result}.png      = 18 张
+
+每张截图对应三条断言同时成立：
+  1. document.documentElement.scrollWidth <= clientWidth + 1（无横向滚动）
+  2. 所有可见 button 的 scrollHeight <= clientHeight + 1（文字不被裁）
+  3. 关键元素 boundingBox 落在视口内（宽 > 0、x >= 0、x + width <= 视口宽）
+
+=== responsive 用例明细 ===
+$ npx playwright test responsive
+  5 passed (13.1s)
+  375px 宽度：全流程六页逐页无横向滚动
+  390px 宽度：全流程六页逐页无横向滚动
+  414px 宽度：全流程六页逐页无横向滚动
+  150% 字体下六页均不溢出
+  关键元素在各宽度下都落在视口内
+
+=== 全量用例 23 条构成 ===
+full-flow.spec.ts      1 条   入口→同意→政策问答→7 项报名→站点→预约→结果
+consent.spec.ts        3 条   未勾选不可开始 / 拒绝出口可用 / 版本与时间按契约提交
+ai-badge.spec.ts       4 条   AI 标识在每一屏可见
+responsive.spec.ts     5 条   三宽度 + 150% 字体 + 关键元素视口内
+self-service.spec.ts   4 条   四项自助 + 撤回后清缓存回入口
+offline.spec.ts        6 条   断网 10 秒恢复、进度不丢、队列不丢、不假装发送成功
