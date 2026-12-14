@@ -1,6 +1,8 @@
 Lighthouse 13.8.0 重跑记录
-时间: 2026-12-14T09:33:12Z
-对象: http://127.0.0.1:4173/ (h5 容器生产构建 → /entry)
-命令: chrome --headless=new --remote-debugging-port=9222 + npx lighthouse --port=9222 --only-categories=performance,accessibility
+时间: 2026-12-14T10:06:00Z（本地 18:06）
+对象: http://127.0.0.1:4173/  —— docker 服务 impl_1807-h5-1，生产构建（vite preview），不是 dev server
+命令: chrome --headless=new --remote-debugging-port=9223 ... ; npx lighthouse http://127.0.0.1:4173/ --port=9223 --only-categories=performance,accessibility
 结果: performance 100 / accessibility 100
-commit: 第三轮返工提交（取 git log --oneline 顶端，2026-12-14）
+运行时 HEAD: 2ac29f4
+说明: 本次运行之后只修改了 evidence/ 下的记录文件，h5/src 未再变动；要看更晚的提交请以本行时间戳为准。
+原始数据: evidence/lighthouse_scores.json（fetchTime 2026-12-14T10:06:00.200Z）
