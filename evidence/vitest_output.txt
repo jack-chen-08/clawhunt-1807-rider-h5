@@ -1,8 +1,4 @@
- ✓ src/lib/cache.test.ts (7 tests) 6ms
- ✓ src/lib/slots.test.ts (15 tests) 7ms
-
- Test Files  3 passed (3)
       Tests  31 passed (31)
-   Start at  17:18:51
-   Duration  455ms (transform 155ms, setup 0ms, collect 194ms, tests 19ms, environment 1ms, prepare 260ms)
+   Start at  17:58:02
+   Duration  446ms (transform 182ms, setup 0ms, collect 214ms, tests 21ms, environment 1ms, prepare 284ms)
 

@@ -1,40 +1,41 @@
 [globalSetup] mock 已重置，站点 3 个
 
-Running 35 tests using 1 worker
+Running 36 tests using 1 worker
 
-[1/35] [mobile-chromium] › e2e/ai-badge.spec.ts:7:3 › AI 标识在 /entry 可见
-[2/35] [mobile-chromium] › e2e/ai-badge.spec.ts:7:3 › AI 标识在 /consent 可见
-[3/35] [mobile-chromium] › e2e/ai-badge.spec.ts:7:3 › AI 标识在 /me 可见
-[4/35] [mobile-chromium] › e2e/ai-badge.spec.ts:15:1 › 对话页与结果页也有 AI 标识和转人工入口
-[5/35] [mobile-chromium] › e2e/ai-badge.spec.ts:26:1 › 任何页点转人工都能进人工通道
-[6/35] [mobile-chromium] › e2e/ai-badge.spec.ts:44:1 › 走完整个流程，七个页面每一屏都有 AI 标识
-[7/35] [mobile-chromium] › e2e/consent.spec.ts:4:1 › 同意页五件事逐条可见
-[8/35] [mobile-chromium] › e2e/consent.spec.ts:15:1 › 未勾选时点击不创建会话
-[9/35] [mobile-chromium] › e2e/consent.spec.ts:35:1 › 勾选后可用，且带版本号与服务端时间戳
-[10/35] [mobile-chromium] › e2e/consent.spec.ts:53:1 › 不同意有电话出口
-[11/35] [mobile-chromium] › e2e/full-flow.spec.ts:6:1 › 完整报名链路：入口→同意→对话7步→站点→预约→结果
-[12/35] [mobile-chromium] › e2e/full-flow.spec.ts:80:1 › 未成年拦截：说 2010 年后出生应终止并禁输入
-[13/35] [mobile-chromium] › e2e/offline.spec.ts:4:1 › 断网 10 秒后恢复，消息补发且页面不重载
-[14/35] [mobile-chromium] › e2e/offline.spec.ts:55:1 › 断网期间草稿不丢
-[15/35] [mobile-chromium] › e2e/responsive.spec.ts:40:3 › 375px 宽度：全流程七页逐页无横向滚动
-[16/35] [mobile-chromium] › e2e/responsive.spec.ts:40:3 › 390px 宽度：全流程七页逐页无横向滚动
-[17/35] [mobile-chromium] › e2e/responsive.spec.ts:40:3 › 414px 宽度：全流程七页逐页无横向滚动
-[18/35] [mobile-chromium] › e2e/responsive.spec.ts:95:1 › 150% 字体下七页均不溢出
-[19/35] [mobile-chromium] › e2e/responsive.spec.ts:167:1 › 关键元素在各宽度下都落在视口内
-[20/35] [mobile-chromium] › e2e/self-service.spec.ts:16:1 › 我的页四项都在
-[21/35] [mobile-chromium] › e2e/self-service.spec.ts:24:1 › 查看与更正能看到已收集字段
-[22/35] [mobile-chromium] › e2e/self-service.spec.ts:39:1 › 下载副本会触发文件保存
-[23/35] [mobile-chromium] › e2e/self-service.spec.ts:47:1 › 撤回授权后本地缓存清空且回入口页
-[24/35] [mobile-chromium] › e2e/self-service.spec.ts:76:1 › 撤回后服务端也删干净：detokenize 403 / profile 404 / export 404
-[25/35] [mobile-chromium] › e2e/self-service.spec.ts:103:1 › 422 也返回 {code, message} 信封
-[26/35] [mobile-chromium] › e2e/self-service.spec.ts:114:1 › AC4 更正：改意向区域保存后，查看页回读新值
-[27/35] [mobile-chromium] › e2e/self-service.spec.ts:126:1 › AC4 更正：姓名与手机号不可自助改，改走核身
-[28/35] [mobile-chromium] › e2e/self-service.spec.ts:137:1 › AC4 查看页不把内部字段甩给用户（name_token / 英文枚举不上屏）
-[29/35] [mobile-webkit] › e2e/full-flow.spec.ts:6:1 › 完整报名链路：入口→同意→对话7步→站点→预约→结果
-[30/35] [mobile-webkit] › e2e/full-flow.spec.ts:80:1 › 未成年拦截：说 2010 年后出生应终止并禁输入
-[31/35] [mobile-webkit] › e2e/responsive.spec.ts:40:3 › 375px 宽度：全流程七页逐页无横向滚动
-[32/35] [mobile-webkit] › e2e/responsive.spec.ts:40:3 › 390px 宽度：全流程七页逐页无横向滚动
-[33/35] [mobile-webkit] › e2e/responsive.spec.ts:40:3 › 414px 宽度：全流程七页逐页无横向滚动
-[34/35] [mobile-webkit] › e2e/responsive.spec.ts:95:1 › 150% 字体下七页均不溢出
-[35/35] [mobile-webkit] › e2e/responsive.spec.ts:167:1 › 关键元素在各宽度下都落在视口内
-  35 passed (1.1m)
+[1/36] [mobile-chromium] › e2e/ai-badge.spec.ts:7:3 › AI 标识在 /entry 可见
+[2/36] [mobile-chromium] › e2e/ai-badge.spec.ts:7:3 › AI 标识在 /consent 可见
+[3/36] [mobile-chromium] › e2e/ai-badge.spec.ts:7:3 › AI 标识在 /me 可见
+[4/36] [mobile-chromium] › e2e/ai-badge.spec.ts:15:1 › 对话页与结果页也有 AI 标识和转人工入口
+[5/36] [mobile-chromium] › e2e/ai-badge.spec.ts:26:1 › 任何页点转人工都能进人工通道
+[6/36] [mobile-chromium] › e2e/ai-badge.spec.ts:44:1 › 走完整个流程，七个页面每一屏都有 AI 标识
+[7/36] [mobile-chromium] › e2e/consent.spec.ts:4:1 › 同意页五件事逐条可见
+[8/36] [mobile-chromium] › e2e/consent.spec.ts:15:1 › 未勾选时点击不创建会话
+[9/36] [mobile-chromium] › e2e/consent.spec.ts:35:1 › 勾选后可用，且带版本号与服务端时间戳
+[10/36] [mobile-chromium] › e2e/consent.spec.ts:53:1 › 不同意有电话出口
+[11/36] [mobile-chromium] › e2e/full-flow.spec.ts:6:1 › 完整报名链路：入口→同意→对话7步→站点→预约→结果
+[12/36] [mobile-chromium] › e2e/full-flow.spec.ts:80:1 › 未成年拦截：说 2010 年后出生应终止并禁输入
+[13/36] [mobile-chromium] › e2e/offline.spec.ts:4:1 › 断网 10 秒后恢复，消息补发且页面不重载
+[14/36] [mobile-chromium] › e2e/offline.spec.ts:55:1 › 断网期间草稿不丢
+[15/36] [mobile-chromium] › e2e/responsive.spec.ts:40:3 › 375px 宽度：全流程七页逐页无横向滚动
+[16/36] [mobile-chromium] › e2e/responsive.spec.ts:40:3 › 390px 宽度：全流程七页逐页无横向滚动
+[17/36] [mobile-chromium] › e2e/responsive.spec.ts:40:3 › 414px 宽度：全流程七页逐页无横向滚动
+[18/36] [mobile-chromium] › e2e/responsive.spec.ts:95:1 › 150% 字体下七页均不溢出
+[19/36] [mobile-chromium] › e2e/responsive.spec.ts:167:1 › 关键元素在各宽度下都落在视口内
+[20/36] [mobile-chromium] › e2e/self-service.spec.ts:16:1 › 我的页四项都在
+[21/36] [mobile-chromium] › e2e/self-service.spec.ts:24:1 › 查看与更正能看到已收集字段
+[22/36] [mobile-chromium] › e2e/self-service.spec.ts:39:1 › 下载副本会触发文件保存
+[23/36] [mobile-chromium] › e2e/self-service.spec.ts:47:1 › 撤回授权后本地缓存清空且回入口页
+[24/36] [mobile-chromium] › e2e/self-service.spec.ts:76:1 › 撤回后服务端也删干净：detokenize 403 / profile 404 / export 404
+[25/36] [mobile-chromium] › e2e/self-service.spec.ts:103:1 › 422 也返回 {code, message} 信封
+[26/36] [mobile-chromium] › e2e/self-service.spec.ts:114:1 › AC4 更正：改意向区域保存后，查看页回读新值
+[27/36] [mobile-chromium] › e2e/self-service.spec.ts:126:1 › AC4 更正：姓名与手机号不可自助改，改走核身
+[28/36] [mobile-chromium] › e2e/self-service.spec.ts:137:1 › AC4 查看页不把内部字段甩给用户（name_token / 英文枚举不上屏）
+[29/36] [mobile-chromium] › e2e/self-service.spec.ts:148:1 › AC4 更正：改车辆为「没有」保存后回读，七行仍在
+[30/36] [mobile-webkit] › e2e/full-flow.spec.ts:6:1 › 完整报名链路：入口→同意→对话7步→站点→预约→结果
+[31/36] [mobile-webkit] › e2e/full-flow.spec.ts:80:1 › 未成年拦截：说 2010 年后出生应终止并禁输入
+[32/36] [mobile-webkit] › e2e/responsive.spec.ts:40:3 › 375px 宽度：全流程七页逐页无横向滚动
+[33/36] [mobile-webkit] › e2e/responsive.spec.ts:40:3 › 390px 宽度：全流程七页逐页无横向滚动
+[34/36] [mobile-webkit] › e2e/responsive.spec.ts:40:3 › 414px 宽度：全流程七页逐页无横向滚动
+[35/36] [mobile-webkit] › e2e/responsive.spec.ts:95:1 › 150% 字体下七页均不溢出
+[36/36] [mobile-webkit] › e2e/responsive.spec.ts:167:1 › 关键元素在各宽度下都落在视口内
+  36 passed (1.1m)

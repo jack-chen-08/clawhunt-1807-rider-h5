@@ -41,7 +41,7 @@ make dev PY=/path/to/python      # mock :8001 + H5 :5173，Ctrl-C 一起停
 docker compose up -d --build      # H5 :4173，mock :8001
 ```
 
-验证过：两个镜像都能建，mock 过 healthcheck 后 h5 才启动，`curl :4173/api/v1/consent/version` 经容器网络代理到 mock 返回契约版本；`E2E_BASE_URL=http://127.0.0.1:4173 npx playwright test` 35 条全过——容器里跑的生产构建，不是 dev server。
+验证过：两个镜像都能建，mock 过 healthcheck 后 h5 才启动，`curl :4173/api/v1/consent/version` 经容器网络代理到 mock 返回契约版本；`E2E_BASE_URL=http://127.0.0.1:4173 npx playwright test` 36 条全过——容器里跑的生产构建，不是 dev server。
 
 国内网络下 Docker Hub 直连会超时，先配镜像源（`/etc/docker/daemon.json`）：
 
@@ -71,9 +71,9 @@ make mini-test                    # vitest 18 条
 
 ```bash
 make unit        # Vitest，31 条，覆盖 cache / queue / slots（走 shared 实现）
-make e2e         # Playwright，35 条，自己拉起 mock 与 H5
-make e2e-docker  # 同样的 35 条，打在容器里的生产构建上
-make contract    # pytest，8 条，校验契约 v1 的字段名与枚举值
+make e2e         # Playwright，36 条，自己拉起 mock 与 H5
+make e2e-docker  # 同样的 36 条，打在容器里的生产构建上
+make contract    # pytest，14 条，校验契约 v1 的字段名与枚举值
 make mini-test   # 小程序侧 vitest，18 条
 make evidence    # 上面几个的原始输出 + 三宽度截图，落到 evidence/
 ```

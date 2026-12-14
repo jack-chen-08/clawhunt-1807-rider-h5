@@ -63,7 +63,7 @@ class ProfileOut(BaseModel):
     birth_ym: str | None = None
     area_text: str | None = None
     job_type: str | None = None
-    has_ebike: bool | None = None
+    has_ebike: str | None = None   # 对外直接给「有/没有」，别让前端对着 true 猜
     start_text: str | None = None
     experience_text: str | None = None
     health_cert: str = "unknown"
@@ -646,6 +646,22 @@ def reschedule(bid: str, body: dict):
     slot = body.get("slot_start") or body.get("slot")
     if not slot:
         raise HTTPException(422, "slot_required")
+    if b["status"] == "cancelled":
+        raise HTTPException(400, "booking_cancelled")
+    # 换站：先退回旧站名额，再从新站占一个，避免旧站名额永久蒸发
+    old = next((x for x in STATIONS if x["id"] == b["station_id"]), None)
+    new_id = body.get("station_id")
+    if new_id and new_id != b["station_id"]:
+        nst = next((x for x in STATIONS if x["id"] == new_id), None)
+        if not nst:
+            raise HTTPException(404, "station_not_found")
+        if nst["open_quota"] <= 0:
+            raise HTTPException(409, "no_quota")
+        if old:
+            old["open_quota"] += 1
+        nst["open_quota"] -= 1
+        b["station_id"] = new_id
+        b["station_name"] = nst["name"]
     b["slot_start"] = slot
     b["status"] = "booked"
     return b
@@ -653,13 +669,15 @@ def reschedule(bid: str, body: dict):
 
 @app.delete("/api/v1/bookings/{bid}", response_model=BookingOut)
 def cancel(bid: str):
+    """取消预约：只对 booked 回补名额，重复取消幂等返回，不虚增配额。"""
     b = BOOKINGS.get(bid)
     if not b:
         raise HTTPException(404, "booking_not_found")
-    st = next((x for x in STATIONS if x["id"] == b["station_id"]), None)
-    if st:
-        st["open_quota"] += 1
-    b["status"] = "cancelled"
+    if b["status"] != "cancelled":
+        st = next((x for x in STATIONS if x["id"] == b["station_id"]), None)
+        if st:
+            st["open_quota"] += 1
+        b["status"] = "cancelled"
     return b
 
 
@@ -678,6 +696,9 @@ def me_profile(session_id: str):
     s = SESSIONS.get(session_id)
     if not s or s.get("status") == "revoked":
         raise HTTPException(404, "session_not_found")
+    if s.get("status") in ("end_minor", "handoff"):
+        # 未成年终止后不得再采集/导出；转人工后由人工接手，自助通道关闭
+        raise HTTPException(403, "session_closed")
     name = s["slots"].get("name") or ""
     return {
         "name_masked": mask_name(name),
@@ -687,8 +708,9 @@ def me_profile(session_id: str):
         "birth_ym": s["slots"].get("birth_ym"),
         "area_text": s["slots"].get("area_text"),
         "job_type": {"fulltime": "全职", "parttime": "兼职"}.get(s["slots"].get("job_type"), s["slots"].get("job_type")),
-        "has_ebike": s["slots"].get("has_ebike"),
-        "start_text": {"asap": "随时", "week": "一周内", "month": "一个月内"}.get(s["slots"].get("start_text"), s["slots"].get("start_text")),
+        "has_ebike": ("有" if s["slots"].get("has_ebike") else "没有") if isinstance(s["slots"].get("has_ebike"), bool) else "",
+        # 抽取早期落的是 this_week/next_month，两套键都认，免得把英文枚举上屏
+        "start_text": {"asap": "随时", "week": "一周内", "this_week": "一周内", "month": "一个月内", "next_month": "一个月内"}.get(s["slots"].get("start_text"), ""),
         "experience_text": s["slots"].get("experience_text"),
         # 本任务 7 项报名不含手机号（见需求正文 7 项清单），故 phone_token 为空。
         # station_phone_masked 是站长虚拟号，与求职者手机号无关。
@@ -705,6 +727,8 @@ EDITABLE_FIELDS = {"area_text", "job_type", "has_ebike", "start_text", "experien
 _CN_TO_CODE = {
     "job_type": {"全职": "fulltime", "兼职": "parttime"},
     "start_text": {"随时": "asap", "一周内": "week", "一个月内": "month"},
+    # 漏这条的时候前端选「没有」直接 500，/me 整页跟着打空
+    "has_ebike": {"有": True, "没有": False},
 }
 
 
@@ -722,6 +746,9 @@ def me_profile_patch(body: ProfilePatchIn):
     s = SESSIONS.get(body.session_id)
     if not s or s.get("status") == "revoked":
         raise HTTPException(404, "session_not_found")
+    if s.get("status") in ("end_minor", "handoff"):
+        # 未成年终止后不得再采集/导出；转人工后由人工接手，自助通道关闭
+        raise HTTPException(403, "session_closed")
     if not body.patch:
         raise HTTPException(400, "empty_patch")
     bad = sorted(k for k in body.patch if k not in EDITABLE_FIELDS)
@@ -741,6 +768,9 @@ def me_export(session_id: str):
     s = SESSIONS.get(session_id)
     if not s or s.get("status") == "revoked":
         raise HTTPException(404, "session_not_found")
+    if s.get("status") in ("end_minor", "handoff"):
+        # 未成年终止后不得再采集/导出；转人工后由人工接手，自助通道关闭
+        raise HTTPException(403, "session_closed")
     slots = s["slots"]
     # 掩码口径按契约：姓名 王**。真实值只在任务 5 保险箱里，本端只存 token。
     name = slots.get("name") or ""
@@ -752,7 +782,10 @@ def me_export(session_id: str):
             "phone_token": "",
             "phone_collected": False,
             "health_cert": slots.get("health_cert", "unknown"),
-            **{k: v for k, v in slots.items() if k != "name"},
+            # 显式给中文口径，别把 True / this_week 这种内部值直接导出给用户
+            "has_ebike": ("有" if slots.get("has_ebike") else "没有") if isinstance(slots.get("has_ebike"), bool) else "",
+            "start_text": {"asap": "随时", "week": "一周内", "this_week": "一周内", "month": "一个月内", "next_month": "一个月内"}.get(slots.get("start_text"), ""),
+            **{k: v for k, v in slots.items() if k not in ("name", "has_ebike", "start_text")},
         },
         "consent": {"version": s["consent_version"], "at": s["consent_at"]},
         "turns": s["turns"],
@@ -765,6 +798,7 @@ def me_revoke(body: dict):
     s = SESSIONS.get(sid)
     if not s or s.get("status") == "revoked":
         raise HTTPException(404, "session_not_found")
+    # 撤回是数据权利，转人工或未成年终止后仍要能撤回，所以这里不挡 end_minor/handoff
     toks = [v for v in s.get("tokens", {}).values() if v]
     # 撤回「并删除」：名下未取消的预约一并取消，占用的名额回补给站点。
     # 否则撤完 BOOKINGS 里还挂着 candidate_id，名额漏掉不回来。

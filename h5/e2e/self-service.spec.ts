@@ -143,3 +143,18 @@ test('AC4 查看页不把内部字段甩给用户（name_token / 英文枚举不
   await expect(kv).not.toContainText('unknown')
   await expect(kv).not.toContainText('token')
 })
+
+/** M1 回归：改「车辆」曾经 500 并把 /me 整页打空，这条只认五控件里最脆的那个。 */
+test('AC4 更正：改车辆为「没有」保存后回读，七行仍在', async ({ page }) => {
+  await reachMe(page)
+  await page.getByTestId('me-edit').click()
+  await page.getByTestId('edit-has_ebike').selectOption('没有')
+  await page.getByTestId('edit-save').click()
+  await expect(page.getByTestId('edit-saved')).toBeVisible()
+  await page.getByTestId('edit-back').click()
+  await page.getByTestId('me-view').click()
+  const kv = page.getByTestId('profile-kv')
+  await expect(kv).toContainText('没有')
+  await expect(kv).not.toContainText('true')
+  await expect(kv.locator('dt')).toHaveCount(7)
+})

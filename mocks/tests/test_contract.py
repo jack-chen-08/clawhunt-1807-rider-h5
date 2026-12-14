@@ -154,3 +154,66 @@ def test_consent_at_from_server_clock():
     # 伪造的 1970 没进库，stored 是服务端当前时间
     assert not st.json()["consent_at"].startswith("1970"), st.json()["consent_at"]
     assert st.json()["consent_at"][:4] >= "2026", st.json()["consent_at"]
+
+
+def test_cancel_is_idempotent():
+    """取消预约只能回补一次：连点两次不能把名额刷成 9（基线 8）。"""
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    sid = client.post("/api/v1/agent/sessions", json={
+        "source_channel": "douyin", "consent_version": "v1", "consent_at": now,
+    }).json()["session_id"]
+    import app as A
+    A.SESSIONS[sid]["slots"].update({"name": "王三", "area_text": "朝阳区", "job_type": "fulltime",
+                                      "has_ebike": True, "start_text": "asap", "experience_text": "2 年"})
+    st = A.STATIONS[0]
+    base = st["open_quota"]
+    b = client.post("/api/v1/bookings", json={
+        "session_id": sid, "station_id": st["id"], "slot_start": "2026-12-15 09:00",
+    }).json()
+    assert st["open_quota"] == base - 1
+    client.delete(f"/api/v1/bookings/{b['id']}")
+    assert st["open_quota"] == base
+    client.delete(f"/api/v1/bookings/{b['id']}")
+    assert st["open_quota"] == base, "重复取消把名额刷多了"
+
+
+def test_closed_session_blocks_self_service():
+    """未成年终止 / 已转人工的会话，不能再改资料、不能再导出；撤回仍要放行。"""
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    import app as A
+    for closed in ("end_minor", "handoff"):
+        sid = client.post("/api/v1/agent/sessions", json={
+            "source_channel": "douyin", "consent_version": "v1", "consent_at": now,
+        }).json()["session_id"]
+        A.SESSIONS[sid]["status"] = closed
+        assert client.patch("/api/v1/me/profile", json={
+            "session_id": sid, "patch": {"area_text": "海淀区"},
+        }).status_code == 403
+        assert client.get(f"/api/v1/me/export?session_id={sid}").status_code == 403
+        assert client.get(f"/api/v1/me/profile?session_id={sid}").status_code == 403
+        assert client.post("/api/v1/me/revoke", json={"session_id": sid}).status_code == 200
+
+
+def test_patch_has_ebike_keeps_page_alive():
+    """改「车辆」曾经 500：中文没进映射表，bool 校验炸，/me 整页跟着打空。"""
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    sid = client.post("/api/v1/agent/sessions", json={
+        "source_channel": "douyin", "consent_version": "v1", "consent_at": now,
+    }).json()["session_id"]
+    r = client.patch("/api/v1/me/profile", json={"session_id": sid, "patch": {"has_ebike": "没有"}})
+    assert r.status_code == 200
+    assert r.json()["has_ebike"] == "没有"
+    assert client.get(f"/api/v1/me/profile?session_id={sid}").status_code == 200
+
+
+def test_start_text_shows_chinese_not_enum():
+    """抽取落 this_week 时，展示必须给「一周内」，不能把英文枚举推到页面上。"""
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    import app as A
+    sid = client.post("/api/v1/agent/sessions", json={
+        "source_channel": "douyin", "consent_version": "v1", "consent_at": now,
+    }).json()["session_id"]
+    A.SESSIONS[sid]["slots"].update({"name": "王三", "start_text": "this_week", "has_ebike": True})
+    p = client.get(f"/api/v1/me/profile?session_id={sid}").json()
+    assert p["start_text"] == "一周内"
+    assert p["has_ebike"] == "有"
