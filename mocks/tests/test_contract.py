@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 """契约测试：逐条比对「共用接口契约 v1」里本任务用到的字段与取值。
 这不是业务测试，只保证字段名、类型、枚举值不被改动——任务 1/3/5 接进来时对得上。
 """
@@ -18,7 +19,7 @@ SLOT_KEYS = ["name", "birth_ym", "area_text", "job_type", "has_ebike", "start_te
 def sid():
     r = client.post("/api/v1/agent/sessions", json={
         "consent_version": "v2026-11",
-        "consent_at": "2026-12-14T10:00:00",
+        "consent_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source_channel": "poster_hz_01",
     })
     assert r.status_code == 200, r.text
@@ -117,7 +118,10 @@ def test_booking_and_masks(sid):
     assert "candidate" in exp, exp
     exp = exp["candidate"]
     assert re.fullmatch(r".\*{2}", exp["name_masked"]), exp.get("name_masked")
-    assert re.fullmatch(r"1\d{2}\*{4}\d{4}", exp["phone_masked"]), exp.get("phone_masked")
+    # 本单 7 项报名不含手机号：phone_token 为空、phone_collected 为 False（不编造号码）
+    assert exp["phone_token"] == "" and exp["phone_collected"] is False, exp
+    # 契约 candidate 含 health_cert 枚举，本端留采集位为 unknown
+    assert exp.get("health_cert") in ("none", "holding", "processing", "unknown"), exp
 
 
 def test_error_envelope(sid):
@@ -125,3 +129,23 @@ def test_error_envelope(sid):
     assert r.status_code == 404
     b = r.json()
     assert set(["code", "message"]).issubset(b), b
+
+
+def test_validation_error_envelope():
+    """参数校验失败也走统一 {code, message}，不漏 FastAPI 的 {detail}。"""
+    r = client.post("/api/v1/agent/sessions", json={})
+    assert r.status_code == 422, r.text
+    body = r.json()
+    assert "detail" not in body, body
+    assert body["code"] == "validation_error", body
+    assert isinstance(body["message"], str) and body["message"], body
+
+
+def test_consent_at_from_server_clock():
+    """留痕时间以服务端时钟为准：前端伪造时间戳会被 400 拒掉。"""
+    old = client.post(
+        "/api/v1/agent/sessions",
+        json={"consent_version": "v1", "consent_at": "1970-01-01T00:00:00Z"},
+    )
+    assert old.status_code == 400, old.text
+    assert old.json()["code"] == "consent_at_skew", old.text

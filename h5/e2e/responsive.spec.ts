@@ -19,13 +19,25 @@ function assertNoHScroll(width: number) {
   }
 }
 
-async function shoot(page: any, w: number, label: string) {
-  fs.mkdirSync(EV, { recursive: true })
-  await page.screenshot({ path: path.join(EV, `width-${w}-${label}.png`), fullPage: true })
+// WebKit 与 Chromium 各跑一遍，截图分前缀，互不覆盖。
+function platPrefix(): string {
+  return test.info().project.name === 'mobile-webkit' ? 'webkit-' : ''
 }
 
+async function shoot(page: any, w: number, label: string) {
+  fs.mkdirSync(EV, { recursive: true })
+  await page.screenshot({ path: path.join(EV, `${platPrefix()}width-${w}-${label}.png`), fullPage: true })
+}
+
+// 站点配额是有状态计数器：上一个宽度/上一个 project 跑完就耗光了，
+// 每个用例前必须重置，否则 414px 这档会因「无可用站点」假失败。
+test.beforeEach(async ({ request }) => {
+  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:5173'
+  await request.post(`${BASE}/api/v1/test/reset`)
+})
+
 for (const w of WIDTHS) {
-  test(`${w}px 宽度：全流程六页逐页无横向滚动`, async ({ page }) => {
+  test(`${w}px 宽度：全流程七页逐页无横向滚动`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 844 })
     const noHScroll = assertNoHScroll(w)
 
@@ -72,10 +84,15 @@ for (const w of WIDTHS) {
     await expect(page).toHaveURL(/\/result/, { timeout: 15_000 })
     await noHScroll(page, '结果页')
     await shoot(page, w, 'result')
+
+    // 7 我的（个人信息页：表单 + 长文本，150% 字号下最容易溢出，必须测）
+    await page.goto('/me')
+    await noHScroll(page, '我的页')
+    await shoot(page, w, 'me')
   })
 }
 
-test('150% 字体下六页均不溢出', async ({ page }) => {
+test('150% 字体下七页均不溢出', async ({ page }) => {
   for (const w of WIDTHS) {
     await page.setViewportSize({ width: w, height: 844 })
     // 模拟用户在系统里把字号调到最大档
@@ -103,7 +120,7 @@ test('150% 字体下六页均不溢出', async ({ page }) => {
       )
       expect(clipped, `${w}px ${label} 150% 字号下按钮文字被裁：${JSON.stringify(clipped)}`).toEqual([])
       fs.mkdirSync(EV, { recursive: true })
-      await page.screenshot({ path: path.join(EV, `font150-${w}-${label}.png`), fullPage: true })
+      await page.screenshot({ path: path.join(EV, `${platPrefix()}font150-${w}-${label}.png`), fullPage: true })
     }
 
     await check('entry')
@@ -140,6 +157,10 @@ test('150% 字体下六页均不溢出', async ({ page }) => {
     await expect(page).toHaveURL(/\/result/, { timeout: 15_000 })
     await enlarge()
     await check('result')
+
+    await page.goto('/me')
+    await enlarge()
+    await check('me')
   }
 })
 

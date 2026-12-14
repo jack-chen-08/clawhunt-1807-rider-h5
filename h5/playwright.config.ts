@@ -37,6 +37,14 @@ export default defineConfig({
     permissions: [],
   },
   outputDir: '../evidence/traces',
-  projects: [{ name: 'mobile-chromium', use: { ...devices['Pixel 5'] } }],
+  projects: [
+    { name: 'mobile-chromium', use: { ...devices['Pixel 5'] } },
+    // iOS 全是 WebKit：只跑主链路与适配断言，避免 25 条全量翻倍
+    {
+      name: 'mobile-webkit',
+      use: { ...devices['iPhone 13'] },
+      testMatch: /(full-flow|responsive)\.spec\.ts/,
+    },
+  ],
   webServer: EXTERNAL ? undefined : selfHosted,
 })

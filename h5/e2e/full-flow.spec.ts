@@ -39,6 +39,17 @@ test('完整报名链路：入口→同意→对话7步→站点→预约→结�
   }
 
   // 第 6 句一次填了到岗时间 + 配送经验，应直接到 7/7
+  // 跳转后 chat 页已卸载，进度只能从服务端真值验——这比看 DOM 更硬
+  {
+    const sid = await page.evaluate(() => sessionStorage.getItem('rc_session_id'))
+    expect(sid, 'session_id 应已落 sessionStorage').toBeTruthy()
+    const resp = await page.request.get(`/api/v1/agent/sessions/${sid}`)
+    expect(resp.ok()).toBeTruthy()
+    const snap = await resp.json()
+    expect(snap.progress.done, '服务端进度应为 7').toBe(7)
+    expect(snap.progress.total, '总槽位应为 7').toBe(7)
+  }
+
   // actions 驱动跳转：服务端要求出站点推荐就不会停在 /chat
   await expect(page).toHaveURL(/\/stations/, { timeout: 15_000 })
 

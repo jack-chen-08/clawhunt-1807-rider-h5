@@ -13,11 +13,148 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+
+import externals
 
 app = FastAPI(title="rider-h5 mock (contract v1)")
+
+
+# ---------------------------------------------------------------------------
+# 响应模型：OpenAPI 的 200 schema 之前全是 {}，集成方照文档写不出客户端。
+# 这里给三个对外主实体补上 schema（字段与契约 v1 一致，不含内部字段）。
+# ---------------------------------------------------------------------------
+class StationOut(BaseModel):
+    id: str
+    name: str
+    lat: float
+    lng: float
+    open_quota: int
+    distance_km: float
+    slots: list[str]
+
+
+class StationListOut(BaseModel):
+    items: list[StationOut]
+
+
+class BookingOut(BaseModel):
+    id: str
+    candidate_id: str
+    station_id: str
+    station_name: str
+    station_lat: float
+    station_lng: float
+    slot_start: str
+    status: str
+    created_at: str
+    notice: str | None = None
+    leader_virtual_no: str | None = None
+    station_phone_masked: str | None = None
+
+
+class ProfileOut(BaseModel):
+    name_masked: str
+    name_token: str
+    birth_ym: str | None = None
+    area_text: str | None = None
+    job_type: str | None = None
+    has_ebike: bool | None = None
+    start_text: str | None = None
+    experience_text: str | None = None
+    health_cert: str = "unknown"
+
+
+class ExportCandidateOut(ProfileOut):
+    phone_token: str = ""
+    phone_collected: bool = False
+
+
+class ExportOut(BaseModel):
+    exported_at: str
+    candidate: ExportCandidateOut
+    consent: dict
+    turns: list[dict]
+
+
+class SessionOut(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    session_id: str
+    reply: str
+    quick_replies: list[str] = []
+    progress: dict
+    actions: list[str] = []
+
+
+class SessionStateOut(BaseModel):
+    """GET /agent/sessions/{sid}：会话状态快照，断网重连后靠它对齐进度。"""
+    session_id: str
+    slots: dict
+    status: str
+    progress: dict
+    consent_version: str
+    consent_at: str
+    booking_id: str | None = None
+    source_channel: str | None = None
+
+
+class MessageOut(BaseModel):
+    # extra="allow"：契约字段写全，扩展字段（政策出处 source、工单号 handoff_ticket、
+    # 站点卡 stations）不能被 response_model 剥掉，否则前端拿到的是残废响应。
+    model_config = ConfigDict(extra="allow")
+
+    reply: str
+    quick_replies: list[str] = []
+    progress: dict
+    actions: list[str] = []
+    policy: dict | None = None
+    source: dict | None = None
+    handoff_ticket: str | None = None
+    stations: list[StationOut] | None = None
+
+
+class TokenOut(BaseModel):
+    token: str
+
+
+class DetokenizeOut(BaseModel):
+    value: str
+    audited: bool
+
+
+class ConsentVersionOut(BaseModel):
+    version: str
+    text_hash: str
+    server_time: str
+
+
+class RevokeOut(BaseModel):
+    revoked: bool
+    deleted_at: str
+    revoked_tokens: int
+
+
+class ErrorOut(BaseModel):
+    code: str
+    message: str
+
+
+
+
+@app.exception_handler(RequestValidationError)
+async def err_validation(request: Request, exc: RequestValidationError):
+    """参数校验失败也走统一 {code, message} 信封，不让 FastAPI 的 {detail} 漏出去。"""
+    first = exc.errors()[0] if exc.errors() else {}
+    loc = ".".join(str(x) for x in first.get("loc", []) if x != "body")
+    return JSONResponse(
+        status_code=422,
+        content={"code": "validation_error", "message": f"{loc}: {first.get('msg', 'invalid')}".strip(": ")},
+    )
 
 
 @app.exception_handler(HTTPException)
@@ -73,6 +210,7 @@ QUICK = {
 SESSIONS: dict[str, dict[str, Any]] = {}
 CONSENT_AT: dict[str, str] = {}
 BOOKINGS: dict[str, dict[str, Any]] = {}
+AUDIT: list[dict[str, Any]] = []  # 脱敏还原审计，契约要求需权限并留痕
 
 CONSENT_VERSION = "v2026-11"
 CONSENT_TEXT_HASH = "9f2c1e7ab0d34c8f"
@@ -244,7 +382,7 @@ class BookingReq(BaseModel):
         return self.slot_start or self.slot or ""
 
 
-@app.get("/api/v1/consent/version")
+@app.get("/api/v1/consent/version", response_model=ConsentVersionOut)
 def consent_version():
     # server_time 一起返回：同意时间用服务端时钟留痕，用户改手机时间不影响
     return {
@@ -254,20 +392,31 @@ def consent_version():
     }
 
 
-@app.post("/api/v1/agent/sessions")
+@app.post("/api/v1/agent/sessions", response_model=SessionOut)
 def create_session(req: ConsentReq):
     sid = "s_" + uuid.uuid4().hex[:12]
+    # 留痕时间以服务端时钟为准：客户端传的只做 ±60s 一致性校验，改手机时钟无效
+    srv_now = datetime.now(timezone.utc)
+    try:
+        sent = datetime.fromisoformat(req.consent_at.replace("Z", "+00:00"))
+    except ValueError:
+        raise HTTPException(400, "consent_at_invalid")
+    if sent.tzinfo is None:
+        sent = sent.replace(tzinfo=timezone.utc)
+    if abs((srv_now - sent).total_seconds()) > 60:
+        raise HTTPException(400, "consent_at_skew")
+    consent_at = srv_now.isoformat(timespec="seconds")
     SESSIONS[sid] = {
         "session_id": sid,
         "slots": {},
         "status": "collecting",
         "source_channel": req.source_channel,
         "consent_version": req.consent_version,
-        "consent_at": req.consent_at,
+        "consent_at": consent_at,
         "turns": [],
         "booking_id": None,
     }
-    CONSENT_AT[sid] = req.consent_at
+    CONSENT_AT[sid] = consent_at
     first = SLOTS[0]
     return {
         "session_id": sid,
@@ -278,7 +427,7 @@ def create_session(req: ConsentReq):
     }
 
 
-@app.get("/api/v1/agent/sessions/{sid}")
+@app.get("/api/v1/agent/sessions/{sid}", response_model=SessionStateOut)
 def get_session(sid: str):
     s = SESSIONS.get(sid)
     if not s:
@@ -295,7 +444,7 @@ def get_session(sid: str):
     }
 
 
-@app.post("/api/v1/agent/sessions/{sid}/messages")
+@app.post("/api/v1/agent/sessions/{sid}/messages", response_model=MessageOut)
 def post_message(sid: str, req: MsgReq):
     s = SESSIONS.get(sid)
     if not s:
@@ -436,16 +585,18 @@ def test_reset():
     SESSIONS.clear()
     CONSENT_AT.clear()
     BOOKINGS.clear()
+    externals._LOCAL_VAULT.clear()
+    externals._REVOKED.clear()
     return {"reset": True, "stations": len(STATIONS)}
 
 
-@app.get("/api/v1/stations/recommend")
+@app.get("/api/v1/stations/recommend", response_model=StationListOut)
 def recommend(session_id: str | None = None):
     rows = sorted(STATIONS, key=lambda x: (x["open_quota"] == 0, x["distance_km"]))
     return {"items": rows}
 
 
-@app.post("/api/v1/bookings")
+@app.post("/api/v1/bookings", response_model=BookingOut)
 def create_booking(req: BookingReq):
     # 契约里 booking 的候选人是 candidate_id；本 mock 用会话 id 代替（任务 5 才给真 id）
     s = SESSIONS.get(req.cand())
@@ -476,7 +627,7 @@ def create_booking(req: BookingReq):
     return BOOKINGS[bid]
 
 
-@app.get("/api/v1/bookings/{bid}")
+@app.get("/api/v1/bookings/{bid}", response_model=BookingOut)
 def get_booking(bid: str):
     b = BOOKINGS.get(bid)
     if not b:
@@ -484,7 +635,7 @@ def get_booking(bid: str):
     return b
 
 
-@app.patch("/api/v1/bookings/{bid}")
+@app.patch("/api/v1/bookings/{bid}", response_model=BookingOut)
 def reschedule(bid: str, body: dict):
     b = BOOKINGS.get(bid)
     if not b:
@@ -497,7 +648,7 @@ def reschedule(bid: str, body: dict):
     return b
 
 
-@app.delete("/api/v1/bookings/{bid}")
+@app.delete("/api/v1/bookings/{bid}", response_model=BookingOut)
 def cancel(bid: str):
     b = BOOKINGS.get(bid)
     if not b:
@@ -509,36 +660,60 @@ def cancel(bid: str):
     return b
 
 
-@app.get("/api/v1/me/profile")
+def _name_token(s: dict, name: str) -> str:
+    """每个会话独立 token：同名两个会话互不影响，撤回只作废自己的那个。"""
+    toks = s.setdefault("tokens", {})
+    if not name:
+        return ""
+    if "name" not in toks:
+        toks["name"] = externals.tokenize("name", name)
+    return toks["name"]
+
+
+@app.get("/api/v1/me/profile", response_model=ProfileOut)
 def me_profile(session_id: str):
     s = SESSIONS.get(session_id)
-    if not s:
+    if not s or s.get("status") == "revoked":
         raise HTTPException(404, "session_not_found")
+    name = s["slots"].get("name") or ""
     return {
-        "name_masked": (s["slots"].get("name") or "")[:1] + "**",
+        "name_masked": mask_name(name),
+        # 契约 candidate.name_token：姓名落库只存 token，明文留在任务 5 保险箱。
+        # mock 走本地替身（见 externals.tokenize），生产配 VAULT_BASE_URL 即切真保险箱。
+        "name_token": _name_token(s, name),
         "birth_ym": s["slots"].get("birth_ym"),
         "area_text": s["slots"].get("area_text"),
         "job_type": {"fulltime": "全职", "parttime": "兼职"}.get(s["slots"].get("job_type"), s["slots"].get("job_type")),
         "has_ebike": s["slots"].get("has_ebike"),
         "start_text": {"asap": "随时", "week": "一周内", "month": "一个月内"}.get(s["slots"].get("start_text"), s["slots"].get("start_text")),
         "experience_text": s["slots"].get("experience_text"),
-        "phone_masked": "138****8000",
+        # 本任务 7 项报名不含手机号（见需求正文 7 项清单），故 phone_token 为空。
+        # station_phone_masked 是站长虚拟号，与求职者手机号无关。
+        "phone_token": "",
+        "phone_collected": False,
+        # 契约 candidate 含 health_cert(none|holding|processing|unknown)；
+        # 本单 7 项清单不含健康证，留采集位为 0 值，发单方若纳入 24h 内补齐。
+        "health_cert": s["slots"].get("health_cert", "unknown"),
+        "station_phone_masked": "138****8000",
     }
 
 
-@app.get("/api/v1/me/export")
+@app.get("/api/v1/me/export", response_model=ExportOut)
 def me_export(session_id: str):
     s = SESSIONS.get(session_id)
-    if not s:
+    if not s or s.get("status") == "revoked":
         raise HTTPException(404, "session_not_found")
     slots = s["slots"]
-    # 掩码口径按契约：手机号 138****8000、姓名 王**。真实值只在任务 5 保险箱里，这里全是合成数据
+    # 掩码口径按契约：姓名 王**。真实值只在任务 5 保险箱里，本端只存 token。
     name = slots.get("name") or ""
     return {
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "candidate": {
             "name_masked": mask_name(name),
-            "phone_masked": "138****8000",
+            "name_token": _name_token(s, name),
+            "phone_token": "",
+            "phone_collected": False,
+            "health_cert": slots.get("health_cert", "unknown"),
             **{k: v for k, v in slots.items() if k != "name"},
         },
         "consent": {"version": s["consent_version"], "at": s["consent_at"]},
@@ -546,16 +721,72 @@ def me_export(session_id: str):
     }
 
 
-@app.post("/api/v1/me/revoke")
+@app.post("/api/v1/me/revoke", response_model=RevokeOut)
 def me_revoke(body: dict):
     sid = body.get("session_id")
     if sid not in SESSIONS:
         raise HTTPException(404, "session_not_found")
-    SESSIONS[sid]["status"] = "revoked"
-    SESSIONS[sid]["slots"] = {}
-    return {"revoked": True, "deleted_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    s = SESSIONS[sid]
+    toks = [v for v in s.get("tokens", {}).values() if v]
+    s["status"] = "revoked"
+    s["slots"] = {}
+    s["turns"] = []
+    n_tok = externals.revoke_tokens(toks)
+    s["tokens"] = {}
+    return {
+        "revoked": True,
+        "deleted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "revoked_tokens": n_tok,
+    }
 
 
 @app.get("/api/v1/health")
 def health():
     return {"ok": True, "date": (date.today() + timedelta()).isoformat()}
+
+
+# ---------- 保险箱接口：本端 mock 提供本地替身，便于演示任务 5 的接口形状 ----------
+# 生产由任务 5 提供真保险箱，本端通过 VAULT_BASE_URL 切过去，代码不变。
+
+
+class TokenizeIn(BaseModel):
+    type: str
+    value: str
+
+
+class DetokenizeIn(BaseModel):
+    token: str
+    reason: str = ""
+
+
+@app.post("/api/v1/vault/tokenize", response_model=TokenOut)
+def vault_tokenize(body: TokenizeIn):
+    if body.type not in ("name", "phone"):
+        raise HTTPException(400, "bad_type")
+    return {"token": externals.tokenize(body.type, body.value)}
+
+
+@app.post("/api/v1/vault/detokenize", response_model=DetokenizeOut)
+def vault_detokenize(body: DetokenizeIn):
+    # 契约要求脱敏还原需权限并写审计，mock 里只校验 reason 非空并留一行审计
+    if not body.reason.strip():
+        raise HTTPException(403, "reason_required")
+    if externals.is_revoked(body.token):
+        raise HTTPException(403, "token_revoked")
+    if body.token not in externals._LOCAL_VAULT:
+        raise HTTPException(404, "token_not_found")
+    AUDIT.append(
+        {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "token": body.token, "reason": body.reason}
+    )
+    return {"value": externals.detokenize(body.token, body.reason), "audited": True}
+
+
+@app.get("/api/v1/debug/config")
+def debug_config():
+    """评审可直接查看当前接了谁、走的是外部服务还是本地降级。"""
+    return externals.config_snapshot()
+
+
+@app.get("/api/v1/debug/audit")
+def debug_audit():
+    return {"items": AUDIT[-50:], "count": len(AUDIT)}

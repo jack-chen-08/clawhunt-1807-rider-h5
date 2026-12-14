@@ -71,3 +71,41 @@ test('撤回授权后本地缓存清空且回入口页', async ({ page }) => {
   const stillGone = await page.evaluate(() => sessionStorage.getItem('rc_session_id'))
   expect(stillGone).toBeNull()
 })
+
+/** AC4：撤回不是只干净浏览器——服务端 token 作废、档案与导出通道关闭。 */
+test('撤回后服务端也删干净：detokenize 403 / profile 404 / export 404', async ({ page, request }) => {
+  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:4173'
+  await reachMe(page)
+  const sid = await page.evaluate(() => sessionStorage.getItem('rc_session_id'))
+  expect(sid, '拿不到 session_id').toBeTruthy()
+
+  const profBefore = await request.get(`${BASE}/api/v1/me/profile?session_id=${sid}`)
+  expect(profBefore.status()).toBe(200)
+  const token = (await profBefore.json()).name_token
+  expect(token, '撤回前应已生成 name_token').toBeTruthy()
+
+  // 撤回前 token 可用（有权限 + 留审计）
+  const ok = await request.post(`${BASE}/api/v1/vault/detokenize`, { data: { token, reason: '撤回前核身' } })
+  expect(ok.status()).toBe(200)
+
+  await page.getByTestId('me-revoke').click()
+  await page.getByTestId('revoke-confirm-yes').click()
+  await expect(page).toHaveURL(/\/entry/)
+
+  // 撤回后：token 立即作废，档案与导出通道都关
+  const detok = await request.post(`${BASE}/api/v1/vault/detokenize`, { data: { token, reason: '撤回后尝试' } })
+  expect(detok.status(), '撤回后 token 仍能还原手机号/姓名').toBe(403)
+  expect((await request.get(`${BASE}/api/v1/me/profile?session_id=${sid}`)).status()).toBe(404)
+  expect((await request.get(`${BASE}/api/v1/me/export?session_id=${sid}`)).status()).toBe(404)
+})
+
+/** 契约错误体：参数校验失败也走统一 {code, message}，不漏 FastAPI 的 {detail}。 */
+test('422 也返回 {code, message} 信封', async ({ request }) => {
+  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:4173'
+  const r = await request.post(`${BASE}/api/v1/agent/sessions`, { data: {} })
+  expect(r.status()).toBe(422)
+  const body = await r.json()
+  expect(body.detail, '仍在漏 FastAPI 的 detail').toBeUndefined()
+  expect(body.code).toBe('validation_error')
+  expect(typeof body.message).toBe('string')
+})
