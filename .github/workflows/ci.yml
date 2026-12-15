@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  contract:
+    name: mocks contract tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r mocks/requirements.txt
+      - run: python -m pytest mocks/tests -q
+
+  h5:
+    name: H5 unit + build (vitest + vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: h5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: h5/package-lock.json
+      - run: npm ci
+      - run: npm run unit
+      - run: npm run build
+
+  e2e:
+    name: H5 Playwright e2e (chromium + webkit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: h5/package-lock.json
+      - run: pip install -r mocks/requirements.txt
+      - run: npm ci
+        working-directory: h5
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: h5
+      - run: PY=python npx playwright test --reporter=line
+        working-directory: h5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-result
+          path: evidence/e2e_result.json
