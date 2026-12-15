@@ -74,7 +74,7 @@ test('撤回授权后本地缓存清空且回入口页', async ({ page }) => {
 
 /** AC4：撤回不是只干净浏览器——服务端 token 作废、档案与导出通道关闭。 */
 test('撤回后服务端也删干净：detokenize 403 / profile 404 / export 404', async ({ page, request }) => {
-  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:4173'
+  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:5173'
   await reachMe(page)
   const sid = await page.evaluate(() => sessionStorage.getItem('rc_session_id'))
   expect(sid, '拿不到 session_id').toBeTruthy()
@@ -101,7 +101,7 @@ test('撤回后服务端也删干净：detokenize 403 / profile 404 / export 404
 
 /** 契约错误体：参数校验失败也走统一 {code, message}，不漏 FastAPI 的 {detail}。 */
 test('422 也返回 {code, message} 信封', async ({ request }) => {
-  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:4173'
+  const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:5173'
   const r = await request.post(`${BASE}/api/v1/agent/sessions`, { data: {} })
   expect(r.status()).toBe(422)
   const body = await r.json()
