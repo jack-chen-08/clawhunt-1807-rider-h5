@@ -57,7 +57,7 @@ weapp:
 evidence:
 	@mkdir -p evidence
 	@cd $(H5) && npm run unit > ../evidence/unit_output.txt 2>&1; echo "unit exit=$$?" >> ../evidence/unit_output.txt
-	@cd $(H5) && npx playwright test --reporter=line > ../evidence/e2e_output.txt 2>&1; echo "e2e exit=$$?" >> ../evidence/e2e_output.txt
+	@cd $(H5) && npx playwright test > ../evidence/e2e_output.txt 2>&1; echo "e2e exit=$$?" >> ../evidence/e2e_output.txt
 	@$(PY) -m pytest mocks/tests -q > evidence/contract_output.txt 2>&1; echo "contract exit=$$?" >> evidence/contract_output.txt
 	@cd $(MINI) && npx vitest run > ../evidence/miniapp_tests.txt 2>&1; echo "mini-test exit=$$?" >> ../evidence/miniapp_tests.txt
 	@echo "-> evidence/unit_output.txt  e2e_output.txt  contract_output.txt  miniapp_tests.txt"

@@ -82,14 +82,14 @@ make mini-test                    # vitest 18 条
 
 ```bash
 make unit        # Vitest，31 条，覆盖 cache / queue / slots（走 shared 实现）
-make e2e         # Playwright，36 条，自己拉起 mock 与 H5
+make e2e         # Playwright，36 条（chromium 29 + webkit 7），自己拉起 mock 与 H5
 make e2e-docker  # 同样的 36 条，打在容器里的生产构建上
 make contract    # pytest，14 条，校验契约 v1 的字段名与枚举值
 make mini-test   # 小程序侧 vitest，18 条
 make evidence    # 上面几个的原始输出 + 三宽度截图，落到 evidence/
 ```
 
-`make e2e` 用 `mobile-chromium`（Pixel 5 视口），不依赖外网。
+`make e2e` 两个 Playwright project：`mobile-chromium`（Pixel 5 视口，29 条全量）与 `mobile-webkit`（iPhone 13 视口，只跑 `full-flow` 与 `responsive` 共 7 条），合计 36 条，不依赖外网。
 
 ## 接口
 
@@ -121,4 +121,17 @@ make evidence    # 上面几个的原始输出 + 三宽度截图，落到 eviden
 - H5 语音输入用 `webkitSpeechRecognition`，只在 Chrome/Edge 可用；不可用时按钮回退为纯文字输入。
 - 小程序没有浏览器语音识别 API，语音按钮做的是录音并把时长回显，转写需要接 ASR 服务，当前版本请用文字输入或电话咨询——这一条没有假装实现，按钮文案里写清了。
 - 站点距离是 mock 给的固定值，真接口由任务 3 按经纬度算。
-- Lighthouse 数字是 4G 限速模拟下的（FCP 0.8s / LCP 1.7s / TBT 0 / CLS 0），Performance 与 Accessibility 都是 100。
+- Lighthouse 100/100 打的是**本地生产构建**（`docker compose up` 起的 `http://127.0.0.1:4173/`，4G 限速模拟），不是线上 HTTPS 演示；原始报告 `evidence/lighthouse_scores.json`（fetchTime 2026-12-14T10:06Z，记录见 `evidence/lighthouse_run.txt`）。数字是 4G 限速模拟下的（FCP 0.8s / LCP 1.7s / TBT 0 / CLS 0），Performance 与 Accessibility 都是 100。
+
+## AC0–AC7 对照
+
+| AC | 用例（`h5/e2e/`） | 复跑命令 | 证据 |
+|:--|:--|:--|:--|
+| 0 可运行成果 | — | `make contract` / `cd h5 && npm ci && npm run unit && npm run e2e` | 本 README、CI 三 job、`evidence/contract_output.txt` |
+| 1 一条命令走全流程 | `full-flow.spec.ts` 完整报名链路 | `make e2e` | `evidence/e2e_output.txt`、`evidence/e2e_result.json` |
+| 2 不勾同意无法开始 | `consent.spec.ts` 未勾选时点击不创建会话 / 勾选后带版本号与时间戳 / 不同意有电话出口 | `make e2e` | 同上 |
+| 3 AI 标识每屏可见 | `ai-badge.spec.ts` 七个路由逐屏断言（含转人工入口） | `make e2e` | 同上 |
+| 4 自助四项 + 撤回清干净 | `self-service.spec.ts` 查看/更正/下载/撤回 + 服务端删除断言 | `make e2e` | 同上 |
+| 5 三宽度 + 150% 字体 | `responsive.spec.ts` 375/390/414 + 150% 字体（chromium+webkit） | `make e2e` | `evidence/e2e_output.txt`、84 张截图：`evidence/width-*.png`（21）、`evidence/font150-*.png`（21）、`evidence/webkit-*.png`（42） |
+| 6 断网 10 秒不丢进度 | `offline.spec.ts` 断网 10 秒补发且不重载 / 草稿不丢 | `make e2e` | `evidence/e2e_output.txt` |
+| 7 E2E 全绿 | 全部 6 个 spec | `make e2e`（36 条：chromium 29 + webkit 7）、`make contract`（14）、`make unit`（31） | `evidence/e2e_output.txt`、`evidence/e2e_repeat.txt`、`evidence/e2e_result.json`、`evidence/contract_output.txt`、`evidence/unit_output.txt` |
