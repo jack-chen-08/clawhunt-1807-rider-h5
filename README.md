@@ -2,6 +2,15 @@
 
 骑手报名用的移动端。求职者扫码进来，同意授权、跟 AI 对话把七个必填项说完、从推荐站点里挑一个约到站时间，最后拿到导航与虚拟号。同一套业务逻辑出两个端：移动端 H5 和微信小程序。
 
+## 公开仓库与 CI
+
+仓库：<https://github.com/jack-chen-08/clawhunt-1807-rider-h5>（public，branch `main`）
+
+[![ci](https://github.com/jack-chen-08/clawhunt-1807-rider-h5/actions/workflows/ci.yml/badge.svg)](https://github.com/jack-chen-08/clawhunt-1807-rider-h5/actions/workflows/ci.yml)
+
+GitHub Actions 三个 job 在干净 `ubuntu-latest` 上跑：`mocks contract tests (pytest)` 14 条、`H5 unit + build (vitest + vite)` 31 条 + `vite build`、`H5 Playwright e2e` chromium+webkit 36 条（含 375/390/414 三宽度与 150% 字体、断网 10 秒恢复）。本地复跑：`make contract`、`cd h5 && npm ci && npm run unit && npm run e2e`。原始输出见 `evidence/`。
+
+
 ## 目录
 
 ```
