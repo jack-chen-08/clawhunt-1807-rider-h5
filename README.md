@@ -6,6 +6,8 @@
 
 仓库：<https://github.com/jack-chen-08/clawhunt-1807-rider-h5>（public，branch `main`）
 
+在线演示（永久 HTTPS，公司域名，不依赖临时隧道）：<https://yingguangzhineng.cn/demo/1807/?source_channel=clawhunt_demo>。跑的就是本仓库同一份 H5 构建产物 + `mocks/` FastAPI 服务；子路径部署由 `VITE_BASE=/demo/1807/`、`VITE_API_BASE=/demo/1807/api/v1` 构建期注入。
+
 [![ci](https://github.com/jack-chen-08/clawhunt-1807-rider-h5/actions/workflows/ci.yml/badge.svg)](https://github.com/jack-chen-08/clawhunt-1807-rider-h5/actions/workflows/ci.yml)
 
 GitHub Actions 三个 job 在干净 `ubuntu-latest` 上跑：`mocks contract tests (pytest)` 14 条、`H5 unit + build (vitest + vite)` 31 条 + `vite build`、`H5 Playwright e2e` chromium+webkit 36 条（含 375/390/414 三宽度与 150% 字体、断网 10 秒恢复）。本地复跑：`make contract`、`cd h5 && npm ci && npm run unit && npm run e2e`。原始输出见 `evidence/`。

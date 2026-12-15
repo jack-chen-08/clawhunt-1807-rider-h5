@@ -49,7 +49,10 @@ export type ConsentVersion = { version: string; text_hash: string; server_time?:
  */
 export type Transport = (path: string, opt?: { method?: string; body?: unknown }) => Promise<any>
 
-export const API_BASE = '/api/v1'
+// 默认同源 /api/v1；部署到子路径（比如 /demo/1807/）时由构建期注入 __API_BASE__
+declare const __API_BASE__: string | undefined
+export const API_BASE =
+  typeof __API_BASE__ !== 'undefined' && __API_BASE__ ? __API_BASE__ : '/api/v1'
 
 export function makeApi(transport: Transport, channel: () => string | null) {
   return {
